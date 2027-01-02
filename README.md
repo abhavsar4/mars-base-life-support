@@ -1,7 +1,43 @@
-# mars-base-life-support
+# Mars Base Life Support
 
-Mars Base Life Support is a virtual Arduino project that monitors a habitat on Mars and responds to emergencies. Built in Tinkercad Circuits with an Arduino Uno, it uses sensors to track temperature, light, gas, greenhouse soil moisture, crew movement, airlock approach, and "marsquakes."
+A simulated Mars habitat monitor built with an Arduino Uno in Tinkercad.
 
-An LCD shows the base status, a servo operates the airlock door, and an LED and piezo warn of danger. An IR remote acts as Mission Control, and alarms are prioritized so the most serious threat comes first. In the "Survive the Sol" game mode, the player must resolve random emergencies before the oxygen countdown runs out.
+## Progress (Days 1 to 5)
+- Day 1: LCD message, LED and piezo
+- Day 2: Temperature and day/night detection
+- Day 3: Gas and soil moisture monitoring
+- Day 4: Distance sensor and servo airlock
+- Day 5: Movement and marsquake detection
 
-This project demonstrates sensor integration, non-blocking timing, alarm priority logic, and debugging. All testing was done in simulation.
+## Parts and pins
+| Part | Pin |
+|---|---|
+| LCD (I2C) | SDA A4, SCL A5 |
+| LED | 7 |
+| Piezo | 13 |
+| TMP36 temperature sensor | A0 |
+| Photoresistor | A1 |
+| Gas sensor | A2 |
+| Soil moisture sensor | A3 |
+| Distance sensor | TRIG 3, ECHO 4 |
+| Servo | 6 |
+| PIR motion sensor | 5 |
+| Tilt sensor | 8 |
+
+## How it works
+The LCD cycles through four screens:
+1. Temperature and day/night
+2. Gas and soil moisture
+3. Distance and airlock door (opens under 20 cm)
+4. Crew movement and marsquakes
+
+The LED and piezo warn of high gas, dry soil or a quake.
+
+## What I learned
+- A tilt sensor uses gravity to roll a metal ball onto or off two contacts, closing or opening a circuit when it tips. A PIR sensor detects changes in the infrared heat that warm bodies give off, so movement triggers it, but a perfectly still person may not.
+
+## Next steps
+- IR remote controls
+- Game mode
+
+*Tested in simulation only.*
