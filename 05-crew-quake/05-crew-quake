@@ -1,0 +1,112 @@
+#include <Adafruit_LiquidCrystal.h> // load the LCD code
+#include <Servo.h> // load the servo code
+int led = 7; // LED pin
+int piezo = 13; // piezo pin
+int trig = 3; // sends the sound pulse
+int echo = 4; // receives the echo timing
+int delay_time = 1000; // 1000 ms = 1 second
+int pir = 5; // NEW: movement sensor
+int tilt = 8; // NEW: tilt sensor
+
+Adafruit_LiquidCrystal lcd(0); // screen at address 32
+Servo door; // names the servo "door"
+
+void setup() // runs once
+{
+  pinMode(led, OUTPUT); // LED pin sends signals
+  pinMode(piezo, OUTPUT); // piezo pin sends signals
+  pinMode(trig, OUTPUT); // trig sends signals
+  pinMode(echo, INPUT); // echo receives signals
+  pinMode(pir, INPUT); // NEW: read movement
+  pinMode(tilt, INPUT); // NEW: read tilt
+  door.attach(6); // servo is on pin 6
+  door.write(0); // start with door closed
+  lcd.begin(16,2); // 16 columns, 2 rows
+  lcd.setBacklight(1); // backlight on
+}
+
+void loop() // repeats forever
+{
+  int temp = (analogRead(A0) * 5.0 / 1024 - 0.5) * 100; // Celsius
+  int light = analogRead(A1); // read light
+  int gas = analogRead(A2); // read gas
+  int soil = analogRead(A3); // read soil moisture
+
+  lcd.clear(); // screen 1: erase
+  lcd.print("Temp: "); // print label
+  lcd.print(temp); // print temperature
+  lcd.print(" C"); // print unit
+  lcd.setCursor(0,1); // go to bottom row
+  if (light > 300) // if bright
+  {
+    lcd.print("DAY");
+  }
+  else // otherwise
+  {
+    lcd.print("NIGHT");
+  }
+  delay(delay_time); // hold screen 1
+
+  lcd.clear(); // screen 2: erase
+  lcd.print("Gas: "); // print label
+  lcd.print(gas); // print gas reading
+  lcd.setCursor(0,1); // bottom row
+  lcd.print("Soil: "); // print label
+  lcd.print(soil); // print soil reading
+  if (gas > 200 || soil < 300) // gas high OR soil dry
+  {
+    digitalWrite(led, HIGH); // LED on
+    tone(piezo, 880, 200); // beep
+  }
+  else // otherwise
+  {
+    digitalWrite(led, LOW); // LED off
+  }
+  delay(delay_time); // hold screen 2
+
+  digitalWrite(trig, LOW); // start with trig off
+  delayMicroseconds(2); // tiny pause
+  digitalWrite(trig, HIGH); // start the pulse
+  delayMicroseconds(10); // keep it on briefly
+  digitalWrite(trig, LOW); // end the pulse
+  int distance = pulseIn(echo, HIGH) / 58; // echo time to cm
+
+  lcd.clear(); // screen 3
+  lcd.print("Dist: "); // print label
+  lcd.print(distance); // print distance
+  lcd.print(" cm"); // print unit
+  lcd.setCursor(0,1); // bottom row
+  if (distance > 0 && distance < 20) // && means "and"
+  {
+    door.write(90); // open door
+    lcd.print("DOOR OPEN");
+  }
+  else // nobody close
+  {
+    door.write(0); // close door
+    lcd.print("DOOR CLOSED");
+  }
+  delay(delay_time); // hold screen 3
+
+  lcd.clear(); // NEW: screen 4
+  if (digitalRead(pir) == HIGH) // NEW: movement?
+  {
+    lcd.print("CREW DETECTED");
+  }
+  else // NEW: no movement
+  {
+    lcd.print("NO MOVEMENT");
+  }
+  lcd.setCursor(0,1); // NEW: bottom row
+  if (digitalRead(tilt) == HIGH) // NEW: tipped?
+  {
+    lcd.print("MARSQUAKE!");
+    digitalWrite(led, HIGH); // NEW: warning light
+    tone(piezo, 440, 500); // NEW: low siren
+  }
+  else // NEW: all calm
+  {
+    lcd.print("GROUND STABLE");
+  }
+  delay(delay_time); // NEW: hold screen 4
+}
